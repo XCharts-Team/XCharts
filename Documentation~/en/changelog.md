@@ -81,6 +81,8 @@ slug: /changelog
 
 ## master
 
+* (2026.11.22) Fixed `DataZoom` single-finger drag, slider and two-finger pinch not working after enabling `Unity Input System` (#368)
+
 ## v3.16.0
 
 * (2026.11.11) Released version `v3.16.0`

@@ -82,6 +82,8 @@ slug: /changelog
 
 ## master
 
+* (2026.11.22) 修复`DataZoom`在开启`Unity Input System`后单指拖动、滑块与双指捏合失效的问题 (#368)
+
 ## v3.16.0
 
 * (2026.11.11) 发布`v3.16.0`版本

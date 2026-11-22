@@ -1,7 +1,7 @@
 #if INPUT_SYSTEM_ENABLED
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.Controls;
 
 namespace XCharts.Runtime
 {
@@ -30,7 +30,14 @@ namespace XCharts.Runtime
                 var value = 0;
                 if (null != Touchscreen.current)
                 {
-                    value = Touchscreen.current.touches.Count;
+                    var touches = Touchscreen.current.touches;
+                    for (int i = 0; i < touches.Count; i++)
+                    {
+                        if (touches[i].press.isPressed)
+                        {
+                            value++;
+                        }
+                    }
                 }
                 return value;
             }
@@ -38,10 +45,34 @@ namespace XCharts.Runtime
 
         public static Touch GetTouch(int v)
         {
-            UnityEngine.TouchPhase PhaseConvert(TouchState state)
+            if (null == Touchscreen.current || v < 0)
+            {
+                return default(Touch);
+            }
+            var touches = Touchscreen.current.touches;
+            var index = 0;
+            for (int i = 0; i < touches.Count; i++)
+            {
+                var control = touches[i];
+                if (!control.press.isPressed)
+                {
+                    continue;
+                }
+                if (index == v)
+                {
+                    return ToTouch(control);
+                }
+                index++;
+            }
+            return default(Touch);
+        }
+
+        private static Touch ToTouch(TouchControl control)
+        {
+            UnityEngine.TouchPhase PhaseConvert(UnityEngine.InputSystem.TouchPhase state)
             {
                 UnityEngine.TouchPhase temp = UnityEngine.TouchPhase.Began;
-                switch (state.phase)
+                switch (state)
                 {
                     case UnityEngine.InputSystem.TouchPhase.Began:
                         temp = UnityEngine.TouchPhase.Began;
@@ -63,15 +94,14 @@ namespace XCharts.Runtime
                 }
                 return temp;
             }
-            var touch = Touchscreen.current.touches[v];
-            var value = touch.ReadValue();
+            var value = control.ReadValue();
             //copy touchcontrol's touchstate data  into  touch
             return new Touch
             {
                 deltaPosition = value.delta,
                 fingerId = value.touchId,
                 position = value.position,
-                phase = PhaseConvert(value),
+                phase = PhaseConvert(value.phase),
                 pressure = value.pressure,
                 radius = value.radius.magnitude,
                 radiusVariance = value.radius.sqrMagnitude,
